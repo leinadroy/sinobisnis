@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CircleCheck } from "lucide-react";
 import { toast } from "sonner";
+import type { InvoiceDetail } from "@sml/shared";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
@@ -15,7 +16,7 @@ import { markInvoicePaid } from "../actions";
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
-export function MarkPaidButton({ id, no }: { id: number; no: string | null }) {
+export function MarkPaidButton({ id, no, onPaid }: { id: number; no: string | null; onPaid: (detail: InvoiceDetail) => void }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [paidDate, setPaidDate] = useState("");
@@ -44,6 +45,7 @@ export function MarkPaidButton({ id, no }: { id: number; no: string | null }) {
             const result = await markInvoicePaid(id, paidDate);
             if (!result.ok) return void toast.error(result.error);
             setOpen(false);
+            onPaid(result.data!);
             toast.success("Invoice berhasil ditandai PAID.");
             router.refresh();
           })}>{pending ? "Menyimpan…" : "Yes"}</AlertDialogAction>

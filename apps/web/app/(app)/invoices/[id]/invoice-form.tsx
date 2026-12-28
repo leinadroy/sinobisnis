@@ -128,6 +128,10 @@ export function InvoiceForm({ detail, options, priceList: initialPrices, canEdit
     router.refresh();
   });
 
+  // Isian form disimpan di state, jadi router.refresh() saja tidak memperbaruinya. Bila invoice masih bisa diubah
+  // (request edit disetujui), perubahan yang belum disimpan dipertahankan; bila terkunci, tampilkan isi yang tersimpan.
+  const onPaid = (d: InvoiceDetail) => (d.editable ? setHeader({ status: d.status, paidDate: str(d.paidDate) }) : setS(fromDetail(d)));
+
   const sel = (id: keyof Header, label: string, items: { value: string; label: string }[], onChange: (v: string) => void, opts: { required?: boolean; empty?: boolean } = {}) => {
     const all = opts.empty === false ? items : [{ value: "", label: "— kosong —" }, ...items];
     return (
@@ -322,7 +326,7 @@ export function InvoiceForm({ detail, options, priceList: initialPrices, canEdit
 
       <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-2 border-t bg-background py-3">
         {editable && <Button onClick={save} disabled={pending}>{pending ? "Menyimpan…" : "Save"}</Button>}
-        {canEdit && detail.status !== "PAID" && <MarkPaidButton id={detail.id} no={detail.no} />}
+        {canEdit && detail.status !== "PAID" && <MarkPaidButton id={detail.id} no={detail.no} onPaid={onPaid} />}
         <Button variant="outline" nativeButton={false} render={<a href={`/print/invoices/${detail.id}`} target="_blank" rel="noopener" />}><Printer /> Print Invoice</Button>
         {detail.attachments.length > 0 && (
           <Button variant="outline" nativeButton={false} render={<a href={`/bff/invoices/${detail.id}/pdf?attachments=1`} target="_blank" rel="noopener" />}>
