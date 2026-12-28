@@ -14,6 +14,8 @@ apps/invoice-web/data/
 apps/api/storage/
 # Contoh invoice asli (berisi nama TKA) dipakai sebagai acuan layout secara lokal saja.
 *.pdf
+# Panduan pengguna: isinya hanya data contoh.
+!docs/panduan-pengguna/Panduan-Pengguna-Sinobisnis.pdf
 *.zip
 *.csv
 *.xlsx
