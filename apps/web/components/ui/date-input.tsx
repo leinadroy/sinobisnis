@@ -21,13 +21,14 @@ export function dmyToIso(s: string): string | null {
   return `${String(y).padStart(4, "0")}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 }
 
-/** Ketik angka saja → otomatis jadi dd/mm/yyyy. */
+/**
+ * Ketik angka saja → otomatis jadi dd/mm/yyyy; pemisah yang diketik sendiri (1/8/2026) dibiarkan.
+ * Hari/bulan yang sedang diketik (bagian terakhir) dan lebih dari 2 angka diteruskan ke bagian berikutnya: "15/081" → "15/08/1".
+ */
 function mask(raw: string): string {
-  if (/[/.-]/.test(raw)) return raw.replace(/[^\d/.-]/g, "").slice(0, 10);
-  const d = raw.replace(/\D/g, "").slice(0, 8);
-  if (d.length <= 2) return d;
-  if (d.length <= 4) return `${d.slice(0, 2)}/${d.slice(2)}`;
-  return `${d.slice(0, 2)}/${d.slice(2, 4)}/${d.slice(4)}`;
+  let t = raw.replace(/[^\d/.-]/g, "");
+  for (let m; (m = /^((?:\d{1,2}[/.-])?\d{2})(\d+)$/.exec(t)); ) t = `${m[1]}/${m[2]}`;
+  return t.slice(0, 10);
 }
 
 type Props = Omit<React.ComponentProps<"input">, "value" | "onChange" | "type" | "defaultValue"> & {
